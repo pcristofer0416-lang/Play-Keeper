@@ -344,3 +344,6 @@ startServer().catch(error => {
   console.error("A szerver indítása nem sikerült:", error);
   process.exit(1);
 });
+app.listen(process.env.PORT || 3000, "0.0.0.0", () => {
+  console.log("PLAY KEEPER server running");
+});
