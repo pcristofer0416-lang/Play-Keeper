@@ -2,337 +2,523 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PLAY KEEPER</title>
 <style>
+:root{--green:#27d36b;--dark:#101820;--panel:#1b2933;--gold:#ffd34e}
 *{box-sizing:border-box}
-body{margin:0;background:#071426;color:white;font-family:Arial,sans-serif;text-align:center}
-header{background:#10233d;padding:18px;border-bottom:3px solid #e63946}
-h1{color:#ff4655;margin:5px}
-main{max-width:950px;margin:auto;padding:15px}
-.panel{background:#142944;padding:18px;margin:14px 0;border-radius:14px}
-button,input,select{padding:12px;margin:5px;border:0;border-radius:8px;font-size:15px}
-button{background:#e63946;color:white;cursor:pointer;font-weight:bold}
-button:hover{background:#ff5965}
-.secondary{background:#285078}
-.hidden{display:none!important}
-#field{height:300px;max-width:700px;margin:15px auto;background:repeating-linear-gradient(0deg,#16834b,#16834b 45px,#147344 45px,#147344 90px);border:5px solid white;border-radius:12px;position:relative;overflow:hidden}
-.line{position:absolute;left:0;right:0;top:50%;border-top:2px solid #ffffff99}
-.goal{position:absolute;bottom:0;left:25%;width:50%;height:65px;border:4px solid white;border-bottom:0}
-#keeper{position:absolute;bottom:12px;left:46%;font-size:48px;transition:left .12s}
-#ball{position:absolute;top:35px;left:48%;font-size:32px;transition:all .7s ease}
-.player{position:absolute;top:85px;font-size:35px}
-#p1{left:20%}#p2{left:70%}
-.stat{display:inline-block;background:#203e5e;padding:10px;border-radius:8px;margin:4px}
+body{margin:0;background:var(--dark);color:white;font-family:Arial,sans-serif}
+header{background:#07120d;padding:15px;text-align:center;border-bottom:3px solid var(--green)}
+h1{color:var(--green);font-size:35px;margin:5px}
+h2{color:var(--green)}
+button,select,input{font:inherit}
+button{border:0;border-radius:9px;padding:12px 17px;margin:5px;background:#159b4b;color:white;font-weight:bold;cursor:pointer}
+button:hover{background:#20c65e}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.secondary{background:#344652}
+button.gold{background:#a77b08}
+main{max-width:1100px;margin:auto;padding:12px}
+.panel{background:var(--panel);padding:16px;border-radius:14px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.tile{background:#101b22;border:1px solid #344650;border-radius:12px;padding:14px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:7px}
+.stat{display:inline-block;background:#0e171d;border-radius:9px;padding:10px;margin:4px}
+.screen{display:none}
+.screen.active{display:block}
+.muted{color:#b8c5cc;font-size:13px}
+.good{color:#52e68c}
+.goldText{color:var(--gold)}
+#field{width:100%;max-width:850px;display:block;margin:auto;background:#168444;border:3px solid white;border-radius:8px;touch-action:none}
+#matchMessage{min-height:26px;font-weight:bold}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid #45535c;text-align:center}
+input,select{background:#101820;color:white;border:1px solid #60727e;border-radius:7px;padding:10px;max-width:100%}
+footer{text-align:center;color:#8da0aa;padding:20px}
+.shopItem{background:#101b22;border-radius:10px;padding:12px;margin:6px}
 </style>
 </head>
 <body>
 <header>
 <h1>⚽ PLAY KEEPER</h1>
-<button onclick="setLanguage('hu')">🇭🇺 Magyar</button>
-<button onclick="setLanguage('en')">🇬🇧 English</button>
+<p id="subtitle">A kapuslegendák játéka</p>
+<div class="row">
+<button class="secondary" onclick="setLanguage('hu')">🇭🇺 Magyar</button>
+<button class="secondary" onclick="setLanguage('en')">🇬🇧 English</button>
+<button class="gold" onclick="toggleMusic()" id="musicButton">♫ Zene: KI</button>
+</div>
 </header>
 
 <main>
-<section id="home" class="panel">
+<section id="home" class="screen active">
+<div class="panel">
 <h2 id="welcome">Üdv a PLAY KEEPER-ben!</h2>
-<div>
-<span class="stat" id="matches">Meccsek: 0</span>
-<span class="stat" id="money">Pénz: 0</span>
+<p>Védd ki a lövéseket, építs karriert, és válj a világ legjobb kapusává!</p>
+<div class="grid">
+<div class="tile"><div class="muted">Pénzed</div><h2 id="money">1000</h2></div>
+<div class="tile"><div class="muted">Összes védés</div><h2 id="totalSaves">0</h2></div>
+<div class="tile"><div class="muted">Lejátszott meccs</div><h2 id="totalMatches">0</h2></div>
+<div class="tile"><div class="muted">Felszerelt kesztyű</div><h2 id="equipped">Alap</h2></div>
 </div>
-<br>
-<button id="playBtn" onclick="startMatch()">▶ Meccs indítása</button>
-<button class="secondary" id="shopBtn" onclick="showPanel('shop')">🧤 Kesztyűbolt</button>
-<button class="secondary" id="upgradeBtn" onclick="showPanel('upgrades')">⭐ Fejlesztések</button>
-<button class="secondary" id="codeBtn" onclick="showPanel('codes')">🎁 Kódbeváltás</button>
-<button class="secondary" id="tableBtn" onclick="showPanel('table')">🏆 Tabella</button>
+</div>
+
+<div class="panel">
+<h2>🎮 Játékmódok</h2>
+<div class="grid">
+<div class="tile"><h3>⚽ Gyors meccs</h3><p class="muted">Játssz egy mérkőzést egy véletlen ellenfél ellen.</p><button onclick="startMatch('quick')">Játék</button></div>
+<div class="tile"><h3>⭐ Karrier</h3><p class="muted">Építsd fel a kapuspályafutásodat!</p><button onclick="startMatch('career')">Karrier meccs</button></div>
+<div class="tile"><h3>🏆 Bajnokság</h3><p class="muted">15 mérkőzéses szezon és tabella.</p><button onclick="openScreen('league')">Bajnokság</button></div>
+<div class="tile"><h3>🌍 Világbajnokság</h3><p class="muted">Nemzetközi kihívás.</p><button onclick="startMatch('worldcup')">Kezdés</button></div>
+<div class="tile"><h3>⭐ Bajnokok Ligája</h3><p class="muted">Európai kupaküzdelem.</p><button onclick="startMatch('champions')">Kezdés</button></div>
+<div class="tile"><h3>🥅 Büntetőpárbaj</h3><p class="muted">Állj a kapuba a tizenegyesekhez!</p><button onclick="startMatch('penalty')">Kezdés</button></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>🏟️ Klubod</h2>
+<div class="grid">
+<div class="tile"><h3>PLAY FC</h3><p>Ingyenes kezdőcsapat</p><button onclick="chooseTeam('PLAY FC',0)">Kiválasztás</button></div>
+<div class="tile"><h3>Manchester United</h3><p>Ár: 12 000</p><button onclick="chooseTeam('Manchester United',12000)">Megvásárlás</button></div>
+<div class="tile"><h3>Bayern München</h3><p>Ár: 20 000</p><button onclick="chooseTeam('Bayern München',20000)">Megvásárlás</button></div>
+<div class="tile"><h3>Real Madrid</h3><p>Ár: 16 000</p><button onclick="chooseTeam('Real Madrid',16000)">Megvásárlás</button></div>
+</div>
+<p>Jelenlegi csapat: <b id="teamName">PLAY FC</b></p>
+</div>
+
+<div class="panel">
+<h2>📋 Menü</h2>
+<div class="grid">
+<button onclick="openScreen('shop')">🧤 Kesztyűbolt</button>
+<button onclick="openScreen('upgrades')">⬆ Fejlesztések</button>
+<button onclick="openScreen('league')">📊 Tabella</button>
+<button onclick="openScreen('leaderboard')">🥇 Kapusranglista</button>
+<button onclick="openScreen('awards')">🏅 Díjak</button>
+<button onclick="openScreen('codes')">🎁 Kódbeváltás</button>
+<button onclick="openScreen('profile')">👤 Profil</button>
+</div>
+</div>
 </section>
 
-<section id="match" class="panel hidden">
-<h2 id="matchTitle">Meccs</h2>
-<div>
-<span class="stat" id="score">Kapott gólok: 0</span>
-<span class="stat" id="saves">Védések: 0</span>
-<span class="stat" id="shots">Lövések: 0/5</span>
+<section id="game" class="screen">
+<div class="panel">
+<h2 id="matchTitle">MÉRKŐZÉS</h2>
+<div class="row">
+<div class="stat"><span id="homeTeam">PLAY FC</span> <b id="myScore">0</b></div>
+<div class="stat"><span id="awayTeam">Ellenfél</span> <b id="theirScore">0</b></div>
+<div class="stat">Védések: <b id="matchSaves">0</b></div>
+<div class="stat">Kapott gól: <b id="matchGoals">0</b>/3</div>
 </div>
-<div id="field">
-<div class="line"></div>
-<div class="goal"></div>
-<div class="player" id="p1">⚽</div>
-<div class="player" id="p2">🏃</div>
-<div id="ball">⚽</div>
-<div id="keeper">🧤</div>
+<canvas id="field" width="850" height="480"></canvas>
+<p id="matchMessage">Mozogj a nyilakkal vagy WASD-vel!</p>
+<div class="row">
+<button onclick="moveKeeper(-1,0)">⬅ Balra</button>
+<button onclick="moveKeeper(0,-1)">⬆ Fel</button>
+<button onclick="moveKeeper(0,1)">⬇ Le</button>
+<button onclick="moveKeeper(1,0)">➡ Jobbra</button>
 </div>
-<p id="instructions">Mozgasd a kapust a nyilakkal vagy az A és D gombokkal!</p>
-<button class="secondary" onclick="moveKeeper(-1)">⬅️</button>
-<button class="secondary" onclick="moveKeeper(1)">➡️</button>
-<br>
-<button id="shootBtn" onclick="opponentShot()">Ellenfél lövése</button>
+<p class="muted">Egérrel is mozgathatod a kapust a pályán. A lövéseket a kapus elé mozdulva védd ki!</p>
+<div class="row">
+<button class="secondary" onclick="finishMatch(true)">Meccs befejezése</button>
 <button class="secondary" onclick="leaveMatch()">Kilépés</button>
-<p id="matchMessage">Védd ki a lövéseket!</p>
+</div>
+</div>
 </section>
 
-<section id="shop" class="panel hidden">
-<h2 id="shopTitle">🧤 Kesztyűbolt</h2>
-<div id="gloves"></div>
-<button class="secondary" onclick="goHome()">Vissza</button>
+<section id="shop" class="screen">
+<div class="panel">
+<h2>🧤 Kesztyűbolt</h2>
+<p>Válassz kesztyűt, majd szereld fel!</p>
+<div id="gloveList" class="grid"></div>
+<div class="tile"><h3>⭐ Ultra Limited Edition</h3><p>Ár: 15 000 pénz. Összesen csak 5 darab készülhet.</p><p id="limitedStatus">A közös készlet ellenőrzéséhez online szerver szükséges.</p></div>
+<button onclick="backHome()">Vissza</button>
+</div>
 </section>
 
-<section id="upgrades" class="panel hidden">
-<h2 id="upgradeTitle">⭐ Fejlesztések</h2>
-<p id="upgradeInfo">A fejlesztések maximum 30. szintig fejleszthetők.</p>
-<div id="upgradeList"></div>
-<button class="secondary" onclick="goHome()">Vissza</button>
+<section id="upgrades" class="screen">
+<div class="panel">
+<h2>⬆ Kapusfejlesztések</h2>
+<p>Maximum szint: 30. Minden új szint drágább.</p>
+<div id="upgradeList" class="grid"></div>
+<button onclick="backHome()">Vissza</button>
+</div>
 </section>
 
-<section id="codes" class="panel hidden">
-<h2 id="codesTitle">🎁 Kódbeváltás</h2>
-<p id="codesInfo">Írd be a kódodat!</p>
-<input id="codeInput" placeholder="Kód">
-<button onclick="redeemCode()" id="redeemBtn">Beváltás</button>
-<p id="codeMessage"></p>
-<button class="secondary" onclick="goHome()">Vissza</button>
+<section id="league" class="screen">
+<div class="panel">
+<h2>🏆 15 meccses bajnokság</h2>
+<p>Lejátszott forduló: <b id="round">0</b>/15</p>
+<table><thead><tr><th>Hely</th><th>Csapat</th><th>Pont</th></tr></thead><tbody id="leagueRows"></tbody></table>
+<button onclick="backHome()">Vissza</button>
+</div>
 </section>
 
-<section id="table" class="panel hidden">
-<h2 id="tableTitle">🏆 Bajnoki tabella</h2>
-<p>15 mérkőzéses szezon – bemutató tabella</p>
-<table style="width:100%;border-collapse:collapse">
-<tr><th>Csapat</th><th>Pont</th></tr>
-<tr><td>PLAY FC</td><td id="myPoints">0</td></tr>
-<tr><td>Manchester United</td><td>25</td></tr>
-<tr><td>Bayern München</td><td>22</td></tr>
-<tr><td>Real Madrid</td><td>19</td></tr>
-</table>
-<button class="secondary" onclick="goHome()">Vissza</button>
+<section id="leaderboard" class="screen">
+<div class="panel">
+<h2>🥇 Kapusranglista</h2>
+<table><thead><tr><th>Hely</th><th>Kapus</th><th>Védések</th></tr></thead><tbody id="leaderRows"></tbody></table>
+<p class="muted">A többi kapus egyelőre bemutató adat. A valódi online ranglistához szerver és adatbázis kell.</p>
+<button onclick="backHome()">Vissza</button>
+</div>
+</section>
+
+<section id="awards" class="screen">
+<div class="panel">
+<h2>🏅 Kapusdíjak</h2>
+<div class="tile"><h3>Aranykesztyű</h3><p>Gyűjts minél több védést a szezon során!</p><p id="goldenGlove">Még nem szerezted meg.</p></div>
+<button onclick="backHome()">Vissza</button>
+</div>
+</section>
+
+<section id="codes" class="screen">
+<div class="panel">
+<h2>🎁 Kódbeváltás</h2>
+<input id="codeInput" placeholder="Kód beírása">
+<button onclick="redeemCode()">Beváltás</button>
+<p id="codeResult"></p>
+<p class="muted">A kódok online ellenőrzéséhez a szerver következő része szükséges.</p>
+<button onclick="backHome()">Vissza</button>
+</div>
+</section>
+
+<section id="profile" class="screen">
+<div class="panel">
+<h2>👤 Játékosprofil</h2>
+<p>Klub: <b id="profileTeam">PLAY FC</b></p>
+<p>Meccsek: <b id="profileMatches">0</b></p>
+<p>Védések: <b id="profileSaves">0</b></p>
+<p>Fejlesztési szintek: <b id="profileUpgrades">0</b></p>
+<button onclick="backHome()">Vissza</button>
+</div>
+</section>
+
+<section id="press" class="screen">
+<div class="panel">
+<h2>🎙️ Meccs utáni sajtótájékoztató</h2>
+<p id="pressQuestion">Mit gondolsz a mérkőzésről?</p>
+<div id="pressAnswers" class="row"></div>
+</div>
 </section>
 </main>
 
+<footer>PLAY KEEPER • Saját készítésű futballjáték</footer>
+
 <script>
-const words={
-hu:{
-welcome:"Üdv a PLAY KEEPER-ben!",play:"▶ Meccs indítása",
-shop:"🧤 Kesztyűbolt",upgrades:"⭐ Fejlesztések",
-codes:"🎁 Kódbeváltás",table:"🏆 Tabella",
-match:"Meccs",instructions:"Mozgasd a kapust a nyilakkal vagy az A és D gombokkal!",
-shoot:"Ellenfél lövése",back:"Vissza",redeem:"Beváltás",
-codeInfo:"Írd be a kódodat!",saved:"SZÉP VÉDÉS!",
-missed:"GÓL! Az ellenfél betalált.",finished:"Vége a meccsnek!",
-won:"Megnyerted a meccset!",lost:"Három gólt kaptál. Vége a meccsnek.",
-reward:"Megkaptad a 100 meccses jutalomkódodat: ",
-money:"Pénz",matches:"Meccsek",saves:"Védések",
-conceded:"Kapott gólok",shots:"Lövések",ready:"Védd ki a lövéseket!",
-upgradeInfo:"A fejlesztések maximum 30. szintig fejleszthetők."
-},
-en:{
-welcome:"Welcome to PLAY KEEPER!",play:"▶ Start match",
-shop:"🧤 Glove Shop",upgrades:"⭐ Upgrades",
-codes:"🎁 Redeem Code",table:"🏆 League Table",
-match:"Match",instructions:"Move your goalkeeper with the arrow keys or A and D!",
-shoot:"Opponent shoots",back:"Back",redeem:"Redeem",
-codeInfo:"Enter your code!",saved:"GREAT SAVE!",
-missed:"GOAL! The opponent scored.",finished:"Match over!",
-won:"You won the match!",lost:"You conceded three goals. Match over.",
-reward:"You received your 100-match reward code: ",
-money:"Money",matches:"Matches",saves:"Saves",
-conceded:"Goals conceded",shots:"Shots",ready:"Save the shots!",
-upgradeInfo:"Upgrades can reach level 30."
-}
+const $=id=>document.getElementById(id);
+const defaultData={
+ money:1000,saves:0,matches:0,points:0,goals:0,
+ team:"PLAY FC",ownedTeams:["PLAY FC"],
+ equipped:"Alap",ownedGloves:["Alap"],
+ upgrades:{Reflex:0,Sebesség:0,Vetődés:0},
+ seasonMatches:0,infinite:false,language:"hu"
 };
+let data;
+try{data={...defaultData,...JSON.parse(localStorage.getItem("pk_save")||"{}")}}
+catch(e){data={...defaultData}}
+data.upgrades={...defaultData.upgrades,...(data.upgrades||{})};
+data.ownedGloves=data.ownedGloves||["Alap"];
+data.ownedTeams=data.ownedTeams||["PLAY FC"];
 
-let lang=localStorage.getItem("pk_lang")||"hu";
-let playerId=localStorage.getItem("pk_player_id");
-if(!playerId){
- playerId="player-"+Math.random().toString(36).slice(2)+Date.now();
- localStorage.setItem("pk_player_id",playerId);
-}
+let active=false,gameTimer=null,ball=null;
+let keeper={x:425,y:405};
+let opponentKeeper={x:425,y:105};
+let score={home:0,away:0,saves:0,conceded:0};
+let matchMode="quick",shots=0,attackSide="opponent";
+let musicOn=false,audioCtx=null;
+let currentQuestion=0;
 
-let matches=0,money=0,infiniteMoney=false;
-let saves=0,conceded=0,shotCount=0,points=0;
-let keeperPosition=46,busy=false;
-let levels=JSON.parse(localStorage.getItem("pk_levels")||'{"reflex":0,"speed":0,"dive":0}');
-let ownedGloves=JSON.parse(localStorage.getItem("pk_gloves")||'["Alap"]');
-let equipped=localStorage.getItem("pk_equipped")||"Alap";
-
-const gloveList=[
- ["Alap",0],["Pro Grip",500],["Eagle",1000],
- ["Power Save",1800],["Titan",3000],
- ["Golden Keeper",5000],["Legend",8000],
- ["Phantom",10000],["Storm",12000],
- ["Ultra Limited Edition",15000]
+const opponents=["Bayern München","Manchester United","Real Madrid","Barcelona","Arsenal","Liverpool","PSG"];
+const gloves=[
+ ["Alap",0],["Pro Grip",500],["Eagle",1000],["Power Save",1800],
+ ["Titan",3000],["Golden Keeper",5000],["Legend",8000],
+ ["Phantom",10000],["Storm",12000]
+];
+const questions=[
+ ["Mi volt a meccs kulcsa?",["A csapatmunka.","A koncentráció."]],
+ ["Hogy érezted magad a kapuban?",["Nagyon magabiztosan.","Mindig lehet fejlődni."]],
+ ["Mit vársz a következő meccstől?",["Győzelmet.","Még több védést."]],
+ ["Mi volt a legnehezebb?",["A gyors lövések.","A helyezkedés."]]
 ];
 
-function t(key){return words[lang][key]||key}
-function setLanguage(l){
- lang=l;localStorage.setItem("pk_lang",l);
- document.documentElement.lang=l;
- document.getElementById("welcome").textContent=t("welcome");
- document.getElementById("playBtn").textContent=t("play");
- document.getElementById("shopBtn").textContent=t("shop");
- document.getElementById("upgradeBtn").textContent=t("upgrades");
- document.getElementById("codeBtn").textContent=t("codes");
- document.getElementById("tableBtn").textContent=t("table");
- document.getElementById("instructions").textContent=t("instructions");
- document.getElementById("shootBtn").textContent=t("shoot");
- document.getElementById("redeemBtn").textContent=t("redeem");
- document.getElementById("codesInfo").textContent=t("codeInfo");
- document.getElementById("upgradeInfo").textContent=t("upgradeInfo");
- updateStats();renderGloves();renderUpgrades();
+function save(){
+ localStorage.setItem("pk_save",JSON.stringify(data));
+ updateUI();
 }
-
-function updateStats(){
- document.getElementById("matches").textContent=t("matches")+": "+matches;
- document.getElementById("money").textContent=t("money")+": "+(infiniteMoney?"∞":money);
- document.getElementById("score").textContent=t("conceded")+": "+conceded;
- document.getElementById("saves").textContent=t("saves")+": "+saves;
- document.getElementById("shots").textContent=t("shots")+": "+shotCount+"/5";
- document.getElementById("myPoints").textContent=points;
+function updateUI(){
+ $("money").textContent=data.infinite?"∞":data.money.toLocaleString("hu-HU");
+ $("totalSaves").textContent=data.saves;
+ $("totalMatches").textContent=data.matches;
+ $("equipped").textContent=data.equipped;
+ $("teamName").textContent=data.team;
+ $("profileTeam").textContent=data.team;
+ $("profileMatches").textContent=data.matches;
+ $("profileSaves").textContent=data.saves;
+ $("profileUpgrades").textContent=Object.values(data.upgrades).reduce((a,b)=>a+b,0);
+ $("round").textContent=data.seasonMatches;
+ $("goldenGlove").textContent=data.saves>=100?"Megszerzett Aranykesztyű!":"Még "+(100-data.saves)+" védés szükséges.";
+ renderLeague();
+ renderLeaderboard();
 }
-
-async function loadState(){
- try{
-  const r=await fetch("/api/state?playerId="+encodeURIComponent(playerId));
-  if(!r.ok)return;
-  const d=await r.json();matches=d.matches||0;money=d.money||0;updateStats();
- }catch(e){console.log("Online mentés nem elérhető");}
-}
-
-function showPanel(id){
- ["home","match","shop","upgrades","codes","table"].forEach(x=>document.getElementById(x).classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
+function openScreen(id){
+ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+ $(id).classList.add("active");
  if(id==="shop")renderGloves();
  if(id==="upgrades")renderUpgrades();
 }
-function goHome(){showPanel("home")}
-function startMatch(){
- saves=0;conceded=0;shotCount=0;busy=false;
- keeperPosition=46;
- document.getElementById("keeper").style.left=keeperPosition+"%";
- document.getElementById("matchMessage").textContent=t("ready");
- updateStats();showPanel("match");
+function backHome(){openScreen("home")}
+function setLanguage(l){
+ data.language=l;
+ $("welcome").textContent=l==="hu"?"Üdv a PLAY KEEPER-ben!":"Welcome to PLAY KEEPER!";
+ $("subtitle").textContent=l==="hu"?"A kapuslegendák játéka":"The goalkeeper legends game";
+ $("musicButton").textContent=musicOn?(l==="hu"?"♫ Zene: BE":"♫ Music: ON"):(l==="hu"?"♫ Zene: KI":"♫ Music: OFF");
+ save();
 }
-function moveKeeper(d){
- keeperPosition=Math.max(0,Math.min(90,keeperPosition+d*5));
- document.getElementById("keeper").style.left=keeperPosition+"%";
+function chooseTeam(name,price){
+ if(data.ownedTeams.includes(name)){data.team=name;save();return alert("Csapat kiválasztva!")}
+ if(!data.infinite&&data.money<price)return alert("Nincs elég pénzed!");
+ if(!data.infinite)data.money-=price;
+ data.ownedTeams.push(name);data.team=name;save();
+ alert("Megvásároltad: "+name);
+}
+function renderGloves(){
+ $("gloveList").innerHTML=gloves.map(([name,price])=>{
+ let owned=data.ownedGloves.includes(name);
+ return `<div class="shopItem"><h3>🧤 ${name}</h3><p>${price.toLocaleString()} pénz</p><button onclick="buyGlove('${name}',${price})">${owned?(data.equipped===name?"Felszerelve":"Felszerelés"):"Megvásárlás"}</button></div>`;
+ }).join("");
+}
+function buyGlove(name,price){
+ if(data.ownedGloves.includes(name)){data.equipped=name;save();renderGloves();return}
+ if(!data.infinite&&data.money<price)return alert("Nincs elég pénzed!");
+ if(!data.infinite)data.money-=price;
+ data.ownedGloves.push(name);data.equipped=name;save();renderGloves();
+}
+function renderUpgrades(){
+ $("upgradeList").innerHTML=Object.entries(data.upgrades).map(([name,level])=>{
+ let price=500*(level+1);
+ return `<div class="tile"><h3>${name}</h3><p>Szint: ${level}/30</p><p>Következő ár: ${price.toLocaleString()}</p><button ${level>=30?"disabled":""} onclick="buyUpgrade('${name}')">Fejlesztés</button></div>`;
+ }).join("");
+}
+function buyUpgrade(name){
+ let level=data.upgrades[name],price=500*(level+1);
+ if(level>=30)return;
+ if(!data.infinite&&data.money<price)return alert("Nincs elég pénzed!");
+ if(!data.infinite)data.money-=price;
+ data.upgrades[name]++;
+ save();renderUpgrades();
+}
+function renderLeague(){
+ let rows=[
+ {name:data.team,points:data.points},
+ {name:"Bayern München",points:18},
+ {name:"Manchester United",points:16},
+ {name:"Real Madrid",points:14},
+ {name:"Barcelona",points:12},
+ {name:"Arsenal",points:10},
+ {name:"Liverpool",points:8}
+ ].sort((a,b)=>b.points-a.points);
+ $("leagueRows").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}.</td><td>${r.name}</td><td>${r.points}</td></tr>`).join("");
+}
+function renderLeaderboard(){
+ let rows=[
+ {name:"Te",saves:data.saves},
+ {name:"Alex Keeper",saves:92},
+ {name:"GoalMaster",saves:87},
+ {name:"ProSave",saves:75},
+ {name:"WallKeeper",saves:63}
+ ].sort((a,b)=>b.saves-a.saves);
+ $("leaderRows").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}.</td><td>${r.name}</td><td>${r.saves}</td></tr>`).join("");
+}
+function redeemCode(){
+ let code=$("codeInput").value.trim();
+ if(code==="Cristofertheagoat"){
+ data.infinite=true;
+ $("codeResult").textContent="Végtelen pénz aktiválva ezen az eszközön!";
+ save();return;
+ }
+ if(code==="PLAYKEEPER2027"){
+ data.money+=5000;
+ $("codeResult").textContent="5000 pénzt kaptál!";
+ save();return;
+ }
+ $("codeResult").textContent="Érvénytelen kód. Az online kódellenőrzés a szerver beállítása után működik.";
+}
+function startMatch(mode){
+ matchMode=mode;active=true;shots=0;ball=null;
+ score={home:0,away:0,saves:0,conceded:0};
+ keeper={x:425,y:405};opponentKeeper={x:425,y:105};
+ attackSide="opponent";
+ $("homeTeam").textContent=data.team;
+ $("awayTeam").textContent=opponents[Math.floor(Math.random()*opponents.length)];
+ $("matchTitle").textContent=mode==="penalty"?"BÜNTETŐPÁRBAJ":"MÉRKŐZÉS";
+ $("myScore").textContent=0;$("theirScore").textContent=0;
+ $("matchSaves").textContent=0;$("matchGoals").textContent=0;
+ $("matchMessage").textContent="Figyeld a labdát, és védd a kaput!";
+ openScreen("game");drawField();
+ clearInterval(gameTimer);
+ gameTimer=setInterval(gameStep,30);
+}
+function gameStep(){
+ if(!active)return;
+ if(!ball&&Math.random()<0.027)createShot();
+ if(ball){
+ ball.x+=ball.vx;ball.y+=ball.vy;
+ if(ball.target==="keeper"){
+ if(Math.hypot(ball.x-keeper.x,ball.y-keeper.y)<36){
+ score.saves++;data.saves++;data.money+=50;
+ score.saves;
+ $("matchSaves").textContent=score.saves;
+ $("matchMessage").textContent="🧤 VÉDÉS! +50 pénz";
+ ball=null;save();sound(500);
+ }else if(ball.y>455){
+ score.conceded++;score.away++;
+ $("theirScore").textContent=score.away;
+ $("matchGoals").textContent=score.conceded;
+ $("matchMessage").textContent="Gól! Próbáld meg kivédeni a következőt!";
+ ball=null;sound(120);
+ if(score.conceded>=3){finishMatch(false);return}
+ }
+ }else{
+ if(ball.y<25){
+ if(Math.abs(ball.x-opponentKeeper.x)<55){
+ $("matchMessage").textContent="Az ellenfél kapusa védett!";
+ }else{
+ score.home++;$("myScore").textContent=score.home;
+ $("matchMessage").textContent="⚽ GÓL! A csapatod betalált!";
+ }
+ ball=null;
+ }
+ }
+ }
+ drawField();
+}
+function createShot(){
+ shots++;
+ if(attackSide==="opponent"){
+ let x=100+Math.random()*650;
+ let speed=3.1+Math.random()*1.8+data.matches*.07+data.upgrades.Reflex*.03;
+ ball={x,y:45,vx:(keeper.x-x)*.009,vy:speed,target:"keeper"};
+ attackSide="own";
+ }else{
+ let x=100+Math.random()*650;
+ opponentKeeper.x=100+Math.random()*650;
+ ball={x,y:420,vx:(opponentKeeper.x-x)*.012,vy:-4.2,target:"opponent"};
+ attackSide="opponent";
+ }
+}
+function moveKeeper(dx,dy){
+ if(!active)return;
+ keeper.x=Math.max(65,Math.min(785,keeper.x+dx*35));
+ keeper.y=Math.max(310,Math.min(445,keeper.y+dy*24));
+ drawField();
 }
 document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")moveKeeper(-1);
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")moveKeeper(1);
+ if(!active)return;
+ let k=e.key.toLowerCase();
+ if(["arrowleft","a"].includes(k)){e.preventDefault();moveKeeper(-1,0)}
+ if(["arrowright","d"].includes(k)){e.preventDefault();moveKeeper(1,0)}
+ if(["arrowup","w"].includes(k)){e.preventDefault();moveKeeper(0,-1)}
+ if(["arrowdown","s"].includes(k)){e.preventDefault();moveKeeper(0,1)}
 });
-
-async function opponentShot(){
- if(busy||shotCount>=5)return;
- busy=true;shotCount++;
- const target=5+Math.random()*85;
- const ball=document.getElementById("ball");
- ball.style.left=target+"%";ball.style.top="220px";
- await new Promise(r=>setTimeout(r,750));
- if(Math.abs(target-keeperPosition)<14){
-  saves++;document.getElementById("matchMessage").textContent=t("saved");
- }else{
-  conceded++;document.getElementById("matchMessage").textContent=t("missed");
+$("field").addEventListener("pointermove",e=>{
+ if(!active)return;
+ let r=$("field").getBoundingClientRect();
+ keeper.x=Math.max(65,Math.min(785,(e.clientX-r.left)/r.width*850));
+ keeper.y=Math.max(310,Math.min(445,(e.clientY-r.top)/r.height*480));
+ drawField();
+});
+function drawField(){
+ let c=$("field"),ctx=c.getContext("2d");
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.fillStyle="#168444";ctx.fillRect(0,0,850,480);
+ ctx.strokeStyle="white";ctx.lineWidth=3;
+ ctx.strokeRect(25,15,800,450);
+ ctx.beginPath();ctx.moveTo(25,240);ctx.lineTo(825,240);ctx.stroke();
+ ctx.beginPath();ctx.arc(425,240,65,0,Math.PI*2);ctx.stroke();
+ ctx.strokeRect(225,15,400,110);ctx.strokeRect(300,15,250,55);
+ ctx.strokeRect(300,410,250,55);
+ ctx.fillStyle="white";ctx.font="16px Arial";ctx.fillText("ELLENFÉL",380,180);
+ ctx.fillText(data.team,380,300);
+ // ellenfél játékosai
+ for(let i=0;i<5;i++){
+ let x=100+i*160,y=150+(i%2)*30;
+ player(ctx,x,y,"#e84c4c");
  }
- ball.style.top="35px";
- updateStats();busy=false;
- if(conceded>=3||shotCount>=5)finishMatch();
+ // saját játékosok
+ for(let i=0;i<4;i++){
+ let x=150+i*180,y=315+(i%2)*15;
+ player(ctx,x,y,"#2865ee");
+ }
+ // ellenfél kapusa
+ player(ctx,opponentKeeper.x,75,"#ffae22");
+ // saját kapus
+ player(ctx,keeper.x,keeper.y,"#ffd34e");
+ // kapus kesztyűi
+ ctx.fillStyle="#f5f5f5";
+ ctx.fillRect(keeper.x-27,keeper.y-2,10,14);
+ ctx.fillRect(keeper.x+17,keeper.y-2,10,14);
+ if(ball){
+ ctx.fillStyle="white";ctx.beginPath();ctx.arc(ball.x,ball.y,11,0,Math.PI*2);ctx.fill();
+ ctx.strokeStyle="#222";ctx.stroke();
+ }
 }
-
-async function finishMatch(){
- busy=true;
- if(conceded<3&&conceded<=1){
-  points+=3;money+=500;
-  document.getElementById("matchMessage").textContent=t("won");
- }else{
-  document.getElementById("matchMessage").textContent=t("finished");
-  money+=100;
+function player(ctx,x,y,color){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-15,11,0,Math.PI*2);ctx.fill();
+ ctx.fillRect(x-11,y-4,22,28);
+ ctx.strokeStyle="#111";ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(x-6,y+24);ctx.lineTo(x-9,y+36);ctx.moveTo(x+6,y+24);ctx.lineTo(x+9,y+36);ctx.stroke();
+}
+function finishMatch(showResult=true){
+ if(!active)return;
+ active=false;clearInterval(gameTimer);
+ data.matches++;data.seasonMatches++;
+ data.money+=200;
+ if(score.home>score.away)data.points+=3;
+ else if(score.home===score.away)data.points++;
+ save();
+ if(showResult){
+ $("matchMessage").textContent="Mérkőzés vége! "+score.home+" - "+score.away+". +200 pénz.";
  }
+ askPressQuestion();
+}
+function askPressQuestion(){
+ let q=questions[Math.floor(Math.random()*questions.length)];
+ $("pressQuestion").textContent=q[0];
+ $("pressAnswers").innerHTML=q[1].map(a=>`<button onclick="answerPress()">${a}</button>`).join("");
+ openScreen("press");
+}
+function answerPress(){backHome()}
+function leaveMatch(){
+ active=false;clearInterval(gameTimer);backHome();
+}
+function toggleMusic(){
+ musicOn=!musicOn;
+ $("musicButton").textContent=musicOn?"♫ Zene: BE":"♫ Zene: KI";
+ if(musicOn)playMusic();
+}
+function playMusic(){
  try{
-  const r=await fetch("/api/finish-match",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({playerId})
-  });
-  const d=await r.json();
-  if(r.ok){
-   matches=d.matches;
-   if(d.rewardCode){
-    document.getElementById("matchMessage").textContent +=
-      "\n"+t("reward")+d.rewardCode;
-    alert(t("reward")+d.rewardCode);
-   }
-  }
- }catch(e){
-  document.getElementById("matchMessage").textContent +=
-   "\nOnline mentési hiba.";
- }
- updateStats();busy=false;
- document.getElementById("shootBtn").disabled=true;
- setTimeout(()=>{document.getElementById("shootBtn").disabled=false},1200);
-}
-
-function leaveMatch(){busy=false;goHome()}
-
-function renderGloves(){
- const area=document.getElementById("gloves");area.innerHTML="";
- gloveList.forEach(([name,cost])=>{
-  const owned=ownedGloves.includes(name);
-  const b=document.createElement("button");
-  b.textContent=name+" – "+(owned?(equipped===name?"✓ Felszerelve":"Felszerelés"):cost+" 💰");
-  b.onclick=()=>{
-   if(owned){equipped=name;localStorage.setItem("pk_equipped",name);}
-   else if(name==="Ultra Limited Edition"){
-    alert("A limitált kesztyű vásárlása online készletkezelést igényel. A jelenlegi változatban nem vásárolható meg.");
-   }else if(infiniteMoney||money>=cost){
-    if(!infiniteMoney)money-=cost;
-    ownedGloves.push(name);
-    localStorage.setItem("pk_gloves",JSON.stringify(ownedGloves));
-    equipped=name;localStorage.setItem("pk_equipped",name);
-   }else alert("Nincs elég pénzed!");
-   updateStats();renderGloves();
-  };
-  area.appendChild(b);
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ const notes=[220,261.63,329.63,293.66];
+ notes.forEach((n,i)=>{
+ let osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+ osc.type="sine";osc.frequency.value=n;
+ gain.gain.value=.025;
+ osc.connect(gain);gain.connect(audioCtx.destination);
+ osc.start(audioCtx.currentTime+i*.22);
+ osc.stop(audioCtx.currentTime+i*.22+.18);
  });
+ }catch(e){}
 }
-
-function renderUpgrades(){
- const area=document.getElementById("upgradeList");area.innerHTML="";
- ["reflex","speed","dive"].forEach(key=>{
-  const label={reflex:"Reflex",speed:"Sebesség",dive:"Vetődés"}[key];
-  const level=levels[key]||0;
-  const cost=(level+1)*200;
-  const b=document.createElement("button");
-  b.textContent=label+" – "+level+"/30 – "+(level===30?"MAX":cost+" 💰");
-  b.onclick=()=>{
-   if(level>=30)return;
-   if(!infiniteMoney&&money<cost){alert("Nincs elég pénzed!");return;}
-   if(!infiniteMoney)money-=cost;
-   levels[key]++;
-   localStorage.setItem("pk_levels",JSON.stringify(levels));
-   updateStats();renderUpgrades();
-  };
-  area.appendChild(b);
- });
-}
-
-async function redeemCode(){
- const code=document.getElementById("codeInput").value.trim();
- if(!code)return;
+function sound(freq){
+ if(!musicOn)return;
  try{
-  const r=await fetch("/api/redeem",{
-   method:"POST",headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({playerId,code})
-  });
-  const d=await r.json();
-  if(d.infiniteMoney)infiniteMoney=true;
-  if(d.success&&!d.infiniteMoney)await loadState();
-  document.getElementById("codeMessage").textContent=d.message||d.error||"";
-  updateStats();
- }catch(e){
-  document.getElementById("codeMessage").textContent="Nem sikerült kapcsolódni a szerverhez.";
- }
+ audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ let o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.frequency.value=freq;g.gain.value=.05;
+ o.connect(g);g.connect(audioCtx.destination);
+ o.start();o.stop(audioCtx.currentTime+.12);
+ }catch(e){}
 }
-
-setLanguage(lang);
-loadState();
+updateUI();
 </script>
 </body>
 </html>
