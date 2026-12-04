@@ -1,20 +1,13 @@
-app.get("/api/state", (req, res) => {
-  const playerId = req.query.playerId;
-
-  if (typeof playerId !== "string") {
-    return res.status(400).json({ error: "Hiányzó játékosazonosító." });
+{
+  "name": "play-keeper",
+  "version": "1.0.0",
+  "description": "PLAY KEEPER",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
   }
-
-  const data = loadData();
-  const player = data.players[playerId] || {
-    matches: 0,
-    money: 0
-  };
-
-  res.json(player);
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-  console.log("PLAY KEEPER fut a " + PORT + " porton.");
-});
+}
